@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   isMobile,
   type CameraLayout,
@@ -8,7 +8,8 @@ import {
 } from "./recorder/media";
 import { useDevices } from "./recorder/useDevices";
 import { useRecorder } from "./recorder/useRecorder";
-import Trimmer from "./Trimmer";
+import Review from "./Review";
+import Timer from "./Timer";
 
 const isSupported = () =>
   typeof navigator.mediaDevices?.getUserMedia === "function" &&
@@ -26,29 +27,37 @@ export default function App() {
   });
   const recorder = useRecorder(layout);
   const devices = useDevices(screenAllowed ? "both" : "camera", recorder.busy);
-  const video = useRef<HTMLVideoElement>(null);
 
   const { phase } = recorder;
   const { mode, useMic, cameraId, micId } = devices.choice;
   const active = phase === "recording" || phase === "paused";
   const locked = phase !== "off";
   const preview = recorder.preview ?? devices.stream;
-  const { closeIfDisconnected } = devices;
+  const { closeIfDisconnected, close } = devices;
+  const finished = phase === "off" ? recorder.recording : null;
 
   useEffect(() => {
     if (phase === "off") closeIfDisconnected();
   }, [phase, closeIfDisconnected]);
 
+  // Turn the camera off while the recording is being reviewed.
   useEffect(() => {
-    if (video.current) video.current.srcObject = preview;
-  }, [preview]);
+    if (finished) close();
+  }, [finished, close]);
+
+  const showPreview = useCallback(
+    (video: HTMLVideoElement | null) => {
+      if (video) video.srcObject = preview;
+    },
+    [preview],
+  );
 
   const status = {
     off: devices.stream
       ? "Ready to record."
-      : "Choose your settings, then continue.",
+      : "Choose your settings, then turn on your devices.",
     starting: "Starting…",
-    recording: "● Recording",
+    recording: "Recording",
     paused: "Paused",
     saving: "Saving…",
   }[phase];
@@ -66,9 +75,23 @@ export default function App() {
 
       {!isSupported() ? (
         <p role="alert">This browser cannot record video.</p>
+      ) : finished ? (
+        <>
+          {recorder.error && <p role="alert">{recorder.error}</p>}
+          <Review
+            key={finished.url}
+            recording={finished}
+            saved={recorder.saved}
+            onSaved={recorder.markSaved}
+            onDone={() => {
+              recorder.discard();
+              void devices.enable();
+            }}
+          />
+        </>
       ) : (
         <>
-          <div className="settings">
+          <div className="settings card">
             <label>
               Record
               <select
@@ -167,13 +190,27 @@ export default function App() {
           </div>
 
           {!screenAllowed && (
-            <p>
+            <p className="meta">
               This device cannot record its screen from a web page. Webcam
               recording works.
             </p>
           )}
 
-          <video ref={video} autoPlay muted playsInline aria-label="Preview" />
+          <div className="stage">
+            <video
+              ref={showPreview}
+              autoPlay
+              muted
+              playsInline
+              aria-label="Preview"
+            />
+            {!preview && <p>Preview appears here</p>}
+            {active && (
+              <div className={`badge ${phase}`}>
+                <Timer running={phase === "recording"} />
+              </div>
+            )}
+          </div>
 
           <p role="status">{status}</p>
           {(recorder.error || devices.error) && (
@@ -182,12 +219,17 @@ export default function App() {
 
           <div className="controls">
             {phase === "off" && !devices.stream && (
-              <button onClick={devices.enable} disabled={devices.pending}>
+              <button
+                className="primary"
+                onClick={devices.enable}
+                disabled={devices.pending}
+              >
                 Continue
               </button>
             )}
             {((phase === "off" && devices.stream) || phase === "starting") && (
               <button
+                className="primary"
                 onClick={() => recorder.start(mode, devices.stream!)}
                 disabled={phase === "starting" || devices.pending}
               >
@@ -199,20 +241,12 @@ export default function App() {
                 <button onClick={recorder.togglePause}>
                   {phase === "paused" ? "Resume" : "Pause"}
                 </button>
-                <button onClick={recorder.stop}>Stop &amp; save</button>
+                <button className="primary" onClick={recorder.stop}>
+                  Stop recording
+                </button>
               </>
             )}
           </div>
-
-          {recorder.recording && !locked && (
-            <>
-              <Trimmer
-                key={recorder.recording.url}
-                recording={recorder.recording}
-              />
-              <button onClick={recorder.discard}>Discard recording</button>
-            </>
-          )}
         </>
       )}
 

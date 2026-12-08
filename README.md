@@ -9,7 +9,8 @@ Record your screen and webcam at the same time, right in the browser.
 - Move and resize the webcam, even while recording
 - Tab or system audio where the browser offers it
 - Pause and resume
-- Trim the start and end of the last recording
+- Review the recording, trim its start and end, then save it
+- Chrome and Edge ask where to save; other browsers download the file
 - MP4 where the browser can encode it, WebM otherwise
 - Works offline after the first visit
 - Nothing is uploaded: recordings stay on your computer
@@ -18,8 +19,8 @@ Screen recording needs a desktop browser. Phones and tablets can record the
 webcam only, because mobile browsers do not let web pages capture the screen.
 
 While recording, video is written to the browser's private storage on disk
-(or kept in memory where that is unavailable). It is removed when you discard
-or replace the recording, or on a later visit once it is a day old.
+(or kept in memory where that is unavailable, including private windows). It
+is removed when you start a new recording, or on a later visit once it is a day old.
 
 ## Development
 

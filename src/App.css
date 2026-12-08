@@ -1,28 +1,123 @@
 :root {
   color-scheme: light dark;
   font-family: system-ui, sans-serif;
+  --bg: light-dark(#f6f7f9, #101114);
+  --card: light-dark(#fff, #1b1d22);
+  --line: light-dark(#d9dce1, #333740);
+  --muted: light-dark(#5d6470, #a2a9b5);
+  --accent: #c62828;
 }
 
 body {
   margin: 0;
+  background: var(--bg);
 }
 
 main {
-  max-width: 62rem;
+  max-width: 56rem;
   margin: 0 auto;
   padding: 1rem;
   text-align: center;
 }
 
-video {
-  width: 100%;
-  max-height: 65vh;
-  aspect-ratio: 16 / 9;
-  background: #222;
-  border-radius: 0.5rem;
+h1 {
+  font-size: 1.5rem;
 }
 
-.settings,
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin: 0 0 1rem;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+  text-align: left;
+}
+
+.settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.settings label.check {
+  flex-direction: row;
+  align-items: center;
+  min-height: 2.25rem;
+}
+
+select {
+  width: 100%;
+  min-height: 2.25rem;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.stage {
+  position: relative;
+}
+
+/* Sized by height as well, so the controls stay on screen. */
+video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 55vh;
+  background: #000;
+  border-radius: 0.75rem;
+}
+
+.stage p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  color: #aaa;
+}
+
+.badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--accent);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge.paused {
+  background: #555;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.trim {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+.trim input,
+progress {
+  display: block;
+  width: 100%;
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -30,45 +125,29 @@ video {
   gap: 0.75rem;
 }
 
-.settings {
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
-.settings label {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-select {
-  font: inherit;
-  max-width: 14rem;
-}
-
-fieldset label {
-  display: block;
-  margin-bottom: 0.75rem;
-}
-
-input[type="range"] {
-  display: block;
-  width: 100%;
-}
-
 button {
   font: inherit;
-  padding: 0.6rem 1.25rem;
-  border: 1px solid currentColor;
-  border-radius: 0.4rem;
-  background: transparent;
+  padding: 0.65rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
   color: inherit;
   cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
 }
 
 button:disabled {
   opacity: 0.5;
   cursor: progress;
+}
+
+[role="status"] {
+  min-height: 1.25em;
 }
 
 [role="alert"] {
@@ -77,4 +156,6 @@ button:disabled {
 
 footer {
   margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
 }

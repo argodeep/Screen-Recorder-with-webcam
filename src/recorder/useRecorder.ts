@@ -18,18 +18,12 @@ export interface Recording {
   remove: () => Promise<void>;
 }
 
-export function download({ url, name }: { url: string; name: string }) {
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-}
-
 export function useRecorder(layout: CameraLayout) {
   const [phase, setPhase] = useState<Phase>("off");
   const [error, setError] = useState("");
   const [preview, setPreview] = useState<MediaStream | null>(null);
   const [recording, setRecording] = useState<Recording | null>(null);
+  const [saved, setSaved] = useState(false);
 
   const screen = useRef<MediaStream | null>(null);
   const compositor = useRef<Compositor | null>(null);
@@ -69,7 +63,10 @@ export function useRecorder(layout: CameraLayout) {
 
   // Warn before closing the tab while a recording would be lost.
   const unsaved =
-    phase === "recording" || phase === "paused" || phase === "saving";
+    phase === "recording" ||
+    phase === "paused" ||
+    phase === "saving" ||
+    (recording !== null && !saved);
   useEffect(() => {
     if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -139,14 +136,13 @@ export function useRecorder(layout: CameraLayout) {
           try {
             if (!hasData) return await store.remove();
             const blob = await store.finish(type);
-            const result = {
+            setSaved(false);
+            setRecording({
               url: URL.createObjectURL(blob),
               name: fileName(type),
               blob,
               remove: store.remove,
-            };
-            setRecording(result);
-            download(result);
+            });
           } catch (cause) {
             setError(describe(cause));
           } finally {
@@ -194,6 +190,8 @@ export function useRecorder(layout: CameraLayout) {
     error,
     preview,
     recording,
+    saved,
+    markSaved: useCallback(() => setSaved(true), []),
     discard: () => setRecording(null),
     start,
     stop,

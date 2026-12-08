@@ -132,6 +132,7 @@ export function useDevices(
     pending,
     error,
     enable: () => open(choice),
+    close,
     closeIfDisconnected,
     cameras: list.filter((device) => device.kind === "videoinput"),
     mics: list.filter((device) => device.kind === "audioinput"),
