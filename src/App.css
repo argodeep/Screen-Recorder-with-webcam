@@ -1,40 +1,80 @@
-.App {
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1rem;
   text-align: center;
 }
 
-.layout {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  width: 100%;
-  max-width: 1000px;
-  margin: auto;
-  height: 70vh;
-  background-color: #fcf7f9;
-}
-
-@media screen and (max-width: 767px) {
-  .layout {
-    display: none;
-  }
-
-  .info {
-    display: block;
-    text-align: center;
-  }
-}
-
-@media screen and (min-width: 768px) {
-  .info {
-    display: none;
-  }
-}
-
-video::-webkit-media-controls {
-  display: none !important;
-}
-
 video {
-  pointer-events: none;
+  width: 100%;
+  max-height: 65vh;
+  aspect-ratio: 16 / 9;
+  background: #222;
+  border-radius: 0.5rem;
+}
+
+.settings,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.settings {
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.settings label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+select {
+  font: inherit;
+  max-width: 14rem;
+}
+
+fieldset label {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+input[type="range"] {
+  display: block;
+  width: 100%;
+}
+
+button {
+  font: inherit;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+[role="alert"] {
+  color: light-dark(#b00020, #ff8a9b);
+}
+
+footer {
+  margin-top: 2rem;
 }
