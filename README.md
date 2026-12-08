@@ -2,7 +2,7 @@
 
 Record your screen and webcam at the same time, right in the browser.
 
-[Open the app](https://argodeep.github.io/Screen-Recorder-with-webcam/)
+[Open the app](https://presentation-webcam.vercel.app)
 
 - Screen + webcam, screen only, or webcam only
 - Choose the camera and microphone, or record without a mic
